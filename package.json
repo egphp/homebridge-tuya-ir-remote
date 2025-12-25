@@ -1,7 +1,7 @@
 {
   "name": "homebridge-tuya-ir-remote",
   "displayName": "Homebridge Tuya IR Remote",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Homebridge plugin for Tuya IR blasters - Control AC, TV, and Apple TV via IR commands through Tuya Cloud API",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -31,12 +31,12 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/michaeltawfik/homebridge-tuya-ir-remote.git"
+    "url": "git+https://github.com/egphp/homebridge-tuya-ir-remote.git"
   },
   "bugs": {
-    "url": "https://github.com/michaeltawfik/homebridge-tuya-ir-remote/issues"
+    "url": "https://github.com/egphp/homebridge-tuya-ir-remote/issues"
   },
-  "homepage": "https://github.com/michaeltawfik/homebridge-tuya-ir-remote#readme",
+  "homepage": "https://github.com/egphp/homebridge-tuya-ir-remote#readme",
   "funding": {
     "type": "github",
     "url": "https://github.com/sponsors/michaeltawfik"

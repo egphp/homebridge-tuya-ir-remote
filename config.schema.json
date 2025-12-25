@@ -2,8 +2,8 @@
   "pluginAlias": "TuyaIRRemote",
   "pluginType": "platform",
   "singular": true,
-  "headerDisplay": "Homebridge plugin for Tuya IR Remote - Control AC, TV, and Apple TV via IR commands through Tuya Cloud API",
-  "footerDisplay": "For help, please visit the [GitHub repository](https://github.com/michaeltawfik/homebridge-tuya-ir-remote).",
+  "headerDisplay": "Control your IR devices (AC, TV, Apple TV) through Tuya IR blasters using HomeKit.",
+  "footerDisplay": "For setup instructions, visit the [GitHub repository](https://github.com/egphp/homebridge-tuya-ir-remote). You'll need your Tuya IoT Platform credentials from [iot.tuya.com](https://iot.tuya.com).",
   "schema": {
     "type": "object",
     "properties": {
@@ -13,103 +13,113 @@
         "default": "Tuya IR Remote",
         "required": true
       },
-      "apiRegion": {
+      "region": {
         "title": "Tuya API Region",
         "type": "string",
         "default": "eu",
         "oneOf": [
-          { "title": "Europe", "enum": ["eu"] },
-          { "title": "United States (West)", "enum": ["us"] },
-          { "title": "United States (East)", "enum": ["us-e"] },
-          { "title": "China", "enum": ["cn"] },
-          { "title": "India", "enum": ["in"] }
+          { "title": "Europe (eu)", "enum": ["eu"] },
+          { "title": "United States West (us)", "enum": ["us"] },
+          { "title": "United States East (us-e)", "enum": ["us-e"] },
+          { "title": "China (cn)", "enum": ["cn"] },
+          { "title": "India (in)", "enum": ["in"] }
         ],
         "required": true,
-        "description": "Select your Tuya API region based on your account location"
+        "description": "Select your Tuya data center region. This must match your Tuya IoT Platform account region."
       },
-      "apiKey": {
-        "title": "Tuya API Key (Access ID)",
+      "accessId": {
+        "title": "Access ID (Client ID)",
         "type": "string",
         "required": true,
-        "description": "Your Tuya IoT Platform Access ID/Client ID"
+        "description": "Found at: iot.tuya.com → Cloud → Development → Your Project → Overview"
       },
-      "apiSecret": {
-        "title": "Tuya API Secret (Access Secret)",
+      "accessSecret": {
+        "title": "Access Secret (Client Secret)",
         "type": "string",
         "required": true,
-        "description": "Your Tuya IoT Platform Access Secret/Client Secret"
+        "description": "Found at: iot.tuya.com → Cloud → Development → Your Project → Overview"
       },
-      "irDevices": {
+      "irBlasters": {
         "title": "IR Blaster Devices",
         "type": "object",
-        "description": "Configure your IR blaster devices by room",
+        "description": "Configure your IR blaster devices. Each key is a room name (e.g., 'bedroom', 'living').",
         "additionalProperties": {
           "type": "object",
           "properties": {
-            "ir_id": {
+            "irId": {
               "title": "IR Blaster Device ID",
               "type": "string",
               "required": true,
-              "description": "The Tuya device ID of your IR blaster"
+              "description": "The Tuya device ID of your IR blaster. Find this in the Tuya app or iot.tuya.com → Devices"
             },
             "remotes": {
               "title": "Configured Remotes",
               "type": "object",
+              "description": "Configure the remotes paired with this IR blaster",
               "properties": {
-                "TV": {
+                "tv": {
                   "title": "TV Remote",
                   "type": "object",
                   "properties": {
-                    "remote_id": {
+                    "remoteId": {
                       "title": "Remote ID",
-                      "type": "string"
+                      "type": "string",
+                      "description": "Tuya remote ID for this TV"
                     },
-                    "category_id": {
+                    "categoryId": {
                       "title": "Category ID",
                       "type": "integer",
-                      "default": 2
+                      "default": 2,
+                      "description": "Category ID (2 = TV)"
                     },
-                    "remote_index": {
+                    "remoteIndex": {
                       "title": "Remote Index",
-                      "type": "string"
+                      "type": "string",
+                      "description": "Tuya remote index"
                     }
                   }
                 },
-                "AppleTV": {
-                  "title": "Apple TV Remote",
+                "appletv": {
+                  "title": "Apple TV / Set-top Box Remote",
                   "type": "object",
                   "properties": {
-                    "remote_id": {
+                    "remoteId": {
                       "title": "Remote ID",
-                      "type": "string"
+                      "type": "string",
+                      "description": "Tuya remote ID for this device"
                     },
-                    "category_id": {
+                    "categoryId": {
                       "title": "Category ID",
                       "type": "integer",
-                      "default": 3
+                      "default": 3,
+                      "description": "Category ID (3 = Set-top Box)"
                     },
-                    "remote_index": {
+                    "remoteIndex": {
                       "title": "Remote Index",
-                      "type": "string"
+                      "type": "string",
+                      "description": "Tuya remote index"
                     }
                   }
                 },
-                "AC": {
+                "ac": {
                   "title": "Air Conditioner Remote",
                   "type": "object",
                   "properties": {
-                    "remote_id": {
+                    "remoteId": {
                       "title": "Remote ID",
-                      "type": "string"
+                      "type": "string",
+                      "description": "Tuya remote ID for this AC"
                     },
-                    "category_id": {
+                    "categoryId": {
                       "title": "Category ID",
                       "type": "integer",
-                      "default": 5
+                      "default": 5,
+                      "description": "Category ID (5 = AC)"
                     },
-                    "remote_index": {
+                    "remoteIndex": {
                       "title": "Remote Index",
-                      "type": "string"
+                      "type": "string",
+                      "description": "Tuya remote index"
                     }
                   }
                 }
@@ -121,6 +131,7 @@
       "acDevices": {
         "title": "Air Conditioner Devices",
         "type": "array",
+        "description": "AC devices to expose in HomeKit",
         "items": {
           "type": "object",
           "properties": {
@@ -128,13 +139,15 @@
               "title": "Device Name",
               "type": "string",
               "required": true,
-              "description": "Display name for this AC in HomeKit"
+              "placeholder": "Bedroom AC",
+              "description": "Display name in HomeKit"
             },
             "room": {
               "title": "Room",
               "type": "string",
               "required": true,
-              "description": "Room name matching the IR device configuration key"
+              "placeholder": "bedroom",
+              "description": "Must match a room name in IR Blasters config above"
             }
           }
         }
@@ -142,6 +155,7 @@
       "tvDevices": {
         "title": "TV / Apple TV Devices",
         "type": "array",
+        "description": "TV and Apple TV devices to expose in HomeKit",
         "items": {
           "type": "object",
           "properties": {
@@ -149,15 +163,17 @@
               "title": "Device Name",
               "type": "string",
               "required": true,
-              "description": "Display name for this TV in HomeKit"
+              "placeholder": "Living Room TV",
+              "description": "Display name in HomeKit"
             },
             "type": {
               "title": "Device Type",
               "type": "string",
               "required": true,
+              "default": "tv",
               "oneOf": [
                 { "title": "Television", "enum": ["tv"] },
-                { "title": "Apple TV", "enum": ["appletv"] }
+                { "title": "Apple TV / Set-top Box", "enum": ["appletv"] }
               ],
               "description": "Type of device"
             },
@@ -165,7 +181,8 @@
               "title": "Room",
               "type": "string",
               "required": true,
-              "description": "Room name matching the IR device configuration key"
+              "placeholder": "living",
+              "description": "Must match a room name in IR Blasters config above"
             }
           }
         }
@@ -175,22 +192,24 @@
   "layout": [
     {
       "type": "fieldset",
-      "title": "Tuya API Credentials",
+      "title": "Tuya Cloud Credentials",
+      "description": "Get these from iot.tuya.com → Cloud → Development → Your Project",
       "expandable": false,
       "items": [
-        "apiRegion",
-        "apiKey",
-        "apiSecret"
+        "region",
+        "accessId",
+        "accessSecret"
       ]
     },
     {
       "type": "fieldset",
       "title": "IR Blaster Devices",
+      "description": "Configure your IR blasters by room. Get device IDs from Tuya app or iot.tuya.com",
       "expandable": true,
       "expanded": false,
       "items": [
         {
-          "key": "irDevices",
+          "key": "irBlasters",
           "type": "object",
           "notitle": true
         }
@@ -199,6 +218,7 @@
     {
       "type": "fieldset",
       "title": "Air Conditioner Devices",
+      "description": "Add AC units to control via HomeKit",
       "expandable": true,
       "expanded": true,
       "items": [
@@ -216,6 +236,7 @@
     {
       "type": "fieldset",
       "title": "TV / Apple TV Devices",
+      "description": "Add TVs and Apple TVs to control via HomeKit. These appear as external accessories.",
       "expandable": true,
       "expanded": true,
       "items": [

@@ -10,14 +10,19 @@ import {
 } from 'homebridge';
 
 import { PLATFORM_NAME, PLUGIN_NAME } from './settings';
-import { TuyaIRRemoteConfig, ACDeviceConfig, TVDeviceConfig } from './types';
+import { TuyaIRRemoteConfig, ACDeviceConfig, TVDeviceConfig, IRBlasterConfig } from './types';
 import { TuyaCloudAPI } from './tuyaCloud';
 import { TuyaIRACAccessory } from './acAccessory';
 import { TuyaIRTVAccessory } from './tvAccessory';
 
 /**
  * Tuya IR Remote Platform
- * This platform allows control of IR devices through Tuya IR blasters
+ *
+ * This platform allows control of IR devices (AC, TV, Apple TV)
+ * through Tuya IR blasters using the Tuya Cloud API.
+ *
+ * All configuration is done through Homebridge Config UI X
+ * or the config.json file.
  */
 export class TuyaIRRemotePlatform implements DynamicPlatformPlugin {
   public readonly Service: typeof Service;
@@ -36,13 +41,50 @@ export class TuyaIRRemotePlatform implements DynamicPlatformPlugin {
 
     const pluginConfig = config as TuyaIRRemoteConfig;
 
+    // Validate required configuration
+    if (!pluginConfig.accessId || !pluginConfig.accessSecret) {
+      this.log.error('Missing required configuration: accessId and accessSecret are required');
+      this.log.error('Please configure the plugin in Homebridge Config UI X');
+    }
+
+    // Convert irBlasters config to the format expected by TuyaCloudAPI
+    type RemoteType = { remoteId: string; categoryId: number; remoteIndex: string };
+    type BlasterType = { irId: string; remotes: { tv?: RemoteType; appletv?: RemoteType; ac?: RemoteType } };
+    const irBlasters: Record<string, BlasterType> = {};
+
+    if (pluginConfig.irBlasters) {
+      for (const [room, blaster] of Object.entries(pluginConfig.irBlasters)) {
+        const typedBlaster = blaster as IRBlasterConfig;
+        irBlasters[room] = {
+          irId: typedBlaster.irId,
+          remotes: {
+            tv: typedBlaster.remotes.tv ? {
+              remoteId: typedBlaster.remotes.tv.remoteId,
+              categoryId: typedBlaster.remotes.tv.categoryId,
+              remoteIndex: typedBlaster.remotes.tv.remoteIndex,
+            } : undefined,
+            appletv: typedBlaster.remotes.appletv ? {
+              remoteId: typedBlaster.remotes.appletv.remoteId,
+              categoryId: typedBlaster.remotes.appletv.categoryId,
+              remoteIndex: typedBlaster.remotes.appletv.remoteIndex,
+            } : undefined,
+            ac: typedBlaster.remotes.ac ? {
+              remoteId: typedBlaster.remotes.ac.remoteId,
+              categoryId: typedBlaster.remotes.ac.categoryId,
+              remoteIndex: typedBlaster.remotes.ac.remoteIndex,
+            } : undefined,
+          },
+        };
+      }
+    }
+
     // Initialize Tuya Cloud API
     this.tuyaCloud = new TuyaCloudAPI(
       log,
-      pluginConfig.apiRegion || 'eu',
-      pluginConfig.apiKey || '',
-      pluginConfig.apiSecret || '',
-      pluginConfig.irDevices || {},
+      pluginConfig.region || 'eu',
+      pluginConfig.accessId || '',
+      pluginConfig.accessSecret || '',
+      irBlasters,
     );
 
     this.log.debug('Finished initializing platform:', config.name);
@@ -63,7 +105,7 @@ export class TuyaIRRemotePlatform implements DynamicPlatformPlugin {
   }
 
   /**
-   * Discover and register devices
+   * Discover and register devices from configuration
    */
   discoverDevices(): void {
     const pluginConfig = this.config as TuyaIRRemoteConfig;
@@ -79,6 +121,8 @@ export class TuyaIRRemotePlatform implements DynamicPlatformPlugin {
     for (const device of tvDevices) {
       this.addTVAccessory(device);
     }
+
+    this.log.info(`Discovered ${acDevices.length} AC device(s) and ${tvDevices.length} TV device(s)`);
   }
 
   /**
@@ -100,7 +144,8 @@ export class TuyaIRRemotePlatform implements DynamicPlatformPlugin {
   }
 
   /**
-   * Add a TV accessory as external accessory (required for Television service)
+   * Add a TV accessory as external accessory
+   * (Television service requires external accessory for full remote support)
    */
   private addTVAccessory(device: TVDeviceConfig): void {
     const uuid = this.api.hap.uuid.generate(`tv-${device.name}-${device.room}`);
