@@ -1,0 +1,29 @@
+# Source files (dist is published instead)
+src/
+
+# TypeScript config
+tsconfig.json
+
+# Development files
+.github/
+.vscode/
+.idea/
+nodemon.json
+
+# Git files
+.git/
+.gitignore
+
+# Test files
+*.test.ts
+*.spec.ts
+coverage/
+__tests__/
+
+# Documentation (keep README)
+docs/
+
+# Misc
+.DS_Store
+*.log
+.env*

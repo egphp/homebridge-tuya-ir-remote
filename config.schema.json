@@ -1,0 +1,235 @@
+{
+  "pluginAlias": "TuyaIRRemote",
+  "pluginType": "platform",
+  "singular": true,
+  "headerDisplay": "Homebridge plugin for Tuya IR Remote - Control AC, TV, and Apple TV via IR commands through Tuya Cloud API",
+  "footerDisplay": "For help, please visit the [GitHub repository](https://github.com/michaeltawfik/homebridge-tuya-ir-remote).",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "title": "Platform Name",
+        "type": "string",
+        "default": "Tuya IR Remote",
+        "required": true
+      },
+      "apiRegion": {
+        "title": "Tuya API Region",
+        "type": "string",
+        "default": "eu",
+        "oneOf": [
+          { "title": "Europe", "enum": ["eu"] },
+          { "title": "United States (West)", "enum": ["us"] },
+          { "title": "United States (East)", "enum": ["us-e"] },
+          { "title": "China", "enum": ["cn"] },
+          { "title": "India", "enum": ["in"] }
+        ],
+        "required": true,
+        "description": "Select your Tuya API region based on your account location"
+      },
+      "apiKey": {
+        "title": "Tuya API Key (Access ID)",
+        "type": "string",
+        "required": true,
+        "description": "Your Tuya IoT Platform Access ID/Client ID"
+      },
+      "apiSecret": {
+        "title": "Tuya API Secret (Access Secret)",
+        "type": "string",
+        "required": true,
+        "description": "Your Tuya IoT Platform Access Secret/Client Secret"
+      },
+      "irDevices": {
+        "title": "IR Blaster Devices",
+        "type": "object",
+        "description": "Configure your IR blaster devices by room",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "ir_id": {
+              "title": "IR Blaster Device ID",
+              "type": "string",
+              "required": true,
+              "description": "The Tuya device ID of your IR blaster"
+            },
+            "remotes": {
+              "title": "Configured Remotes",
+              "type": "object",
+              "properties": {
+                "TV": {
+                  "title": "TV Remote",
+                  "type": "object",
+                  "properties": {
+                    "remote_id": {
+                      "title": "Remote ID",
+                      "type": "string"
+                    },
+                    "category_id": {
+                      "title": "Category ID",
+                      "type": "integer",
+                      "default": 2
+                    },
+                    "remote_index": {
+                      "title": "Remote Index",
+                      "type": "string"
+                    }
+                  }
+                },
+                "AppleTV": {
+                  "title": "Apple TV Remote",
+                  "type": "object",
+                  "properties": {
+                    "remote_id": {
+                      "title": "Remote ID",
+                      "type": "string"
+                    },
+                    "category_id": {
+                      "title": "Category ID",
+                      "type": "integer",
+                      "default": 3
+                    },
+                    "remote_index": {
+                      "title": "Remote Index",
+                      "type": "string"
+                    }
+                  }
+                },
+                "AC": {
+                  "title": "Air Conditioner Remote",
+                  "type": "object",
+                  "properties": {
+                    "remote_id": {
+                      "title": "Remote ID",
+                      "type": "string"
+                    },
+                    "category_id": {
+                      "title": "Category ID",
+                      "type": "integer",
+                      "default": 5
+                    },
+                    "remote_index": {
+                      "title": "Remote Index",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "acDevices": {
+        "title": "Air Conditioner Devices",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "title": "Device Name",
+              "type": "string",
+              "required": true,
+              "description": "Display name for this AC in HomeKit"
+            },
+            "room": {
+              "title": "Room",
+              "type": "string",
+              "required": true,
+              "description": "Room name matching the IR device configuration key"
+            }
+          }
+        }
+      },
+      "tvDevices": {
+        "title": "TV / Apple TV Devices",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "title": "Device Name",
+              "type": "string",
+              "required": true,
+              "description": "Display name for this TV in HomeKit"
+            },
+            "type": {
+              "title": "Device Type",
+              "type": "string",
+              "required": true,
+              "oneOf": [
+                { "title": "Television", "enum": ["tv"] },
+                { "title": "Apple TV", "enum": ["appletv"] }
+              ],
+              "description": "Type of device"
+            },
+            "room": {
+              "title": "Room",
+              "type": "string",
+              "required": true,
+              "description": "Room name matching the IR device configuration key"
+            }
+          }
+        }
+      }
+    }
+  },
+  "layout": [
+    {
+      "type": "fieldset",
+      "title": "Tuya API Credentials",
+      "expandable": false,
+      "items": [
+        "apiRegion",
+        "apiKey",
+        "apiSecret"
+      ]
+    },
+    {
+      "type": "fieldset",
+      "title": "IR Blaster Devices",
+      "expandable": true,
+      "expanded": false,
+      "items": [
+        {
+          "key": "irDevices",
+          "type": "object",
+          "notitle": true
+        }
+      ]
+    },
+    {
+      "type": "fieldset",
+      "title": "Air Conditioner Devices",
+      "expandable": true,
+      "expanded": true,
+      "items": [
+        {
+          "key": "acDevices",
+          "type": "array",
+          "notitle": true,
+          "items": [
+            "acDevices[].name",
+            "acDevices[].room"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "fieldset",
+      "title": "TV / Apple TV Devices",
+      "expandable": true,
+      "expanded": true,
+      "items": [
+        {
+          "key": "tvDevices",
+          "type": "array",
+          "notitle": true,
+          "items": [
+            "tvDevices[].name",
+            "tvDevices[].type",
+            "tvDevices[].room"
+          ]
+        }
+      ]
+    }
+  ]
+}
